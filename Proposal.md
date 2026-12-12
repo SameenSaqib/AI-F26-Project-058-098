@@ -34,19 +34,20 @@ Whenever the student updates their preparation progress, the AI model generates 
 
 ```mermaid
 flowchart TD
-    A([Start]) --> B[Collect Student Information]
-    B --> C[Process Input Data]
-    C --> D[Send Data to OpenRouter API]
-    D --> E[LLM Analyses Information]
-    E --> F[AI Generates Study Plan]
-    F --> G{Is Study Plan Valid?}
-    G -->|No| H[Request Corrected Plan]
+    A([Start]) --> B["Collect Student Data"]
+    B --> C["Process Data"]
+    C --> D["OpenRouter API"]
+    D --> E["LLM Analysis"]
+    E --> F["Generate Study Plan"]
+    F --> G{"Valid Plan?"}
+    G -->|No| H["Request Correction"]
     H --> D
-    G -->|Yes| I[Display and Save Plan]
-    I --> J{Update Progress?}
+    G -->|Yes| I["Display and Save"]
+    I --> J{"Update Progress?"}
     J -->|Yes| B
     J -->|No| K([End])
 ```
+
 
 
 
@@ -65,9 +66,14 @@ flowchart TD
 
 ```bash
 pip install -r requirements.txt
+```
+
 Create a `.env` file using `.env.example` and add your OpenRouter API key.
+
+```bash
 python main.py
 ```
+
 
 ## Constraints Check
 
