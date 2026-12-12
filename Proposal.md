@@ -9,10 +9,7 @@
 
 ## Idea
 
-**One sentence:** Our Smart Study Planner Agent helps
-students organize their studies by analysing exam dates,
-subject difficulty and preparation progress to generate
-a prioritized study timetable.
+**One sentence:** Our Smart Study Planner Agent uses an AI language model through OpenRouter to analyse exam dates, subject difficulty, preparation progress and available study hours to generate personalized study plans.
 
 **Who uses it and why:** Students with multiple subjects,
 upcoming examinations and limited study time can use
@@ -23,7 +20,13 @@ their time effectively.
 
 **What it perceives:** Subject names, topics, exam dates, difficulty levels, preparation progress and available study hours entered by the student.
 
-**How it decides:** The agent calculates the remaining days until each exam, checks topic difficulty and preparation progress, calculates priority scores and distributes available study hours accordingly.
+**How it decides:** 
+
+The agent uses an AI language model through the OpenRouter API to make decisions. It sends the student's subjects, exam dates, difficulty levels, preparation progress and available study hours to the AI model.
+
+The model analyses this information, determines which subjects require more attention and generates a personalized study timetable. Python is used to process the input and validate the generated timetable.
+
+Whenever the student updates their preparation progress, the AI model generates an updated study plan.
 
 **What it does:** It generates a prioritized study timetable, saves it in a CSV file and allows students to update and track their preparation progress.
 
@@ -31,35 +34,38 @@ their time effectively.
 
 ```mermaid
 flowchart TD
-    A([Start]) --> B[Enter Subjects and Topics]
-    B --> C[Enter Exam Dates and Difficulty]
-    C --> D[Enter Preparation Progress]
-    D --> E[Enter Available Study Hours]
-    E --> F[Calculate Days Remaining]
-    F --> G[Calculate Priority Scores]
-    G --> H[Rank Incomplete Topics]
-    H --> I[Allocate Study Hours]
-    I --> J[Generate Study Timetable]
-    J --> K[Save and Display Study Plan]
-    K --> L{Update Progress?}
-    L -->|Yes| M[Update Completed Topics]
-    M --> F
-    L -->|No| N([End])
+    A([Start]) --> B[Collect Student Information]
+    B --> C[Process Input Data]
+    C --> D[Send Data to OpenRouter API]
+    D --> E[LLM Analyses Information]
+    E --> F[AI Generates Study Plan]
+    F --> G{Is Study Plan Valid?}
+    G -->|No| H[Request Corrected Plan]
+    H --> D
+    G -->|Yes| I[Display and Save Plan]
+    I --> J{Update Progress?}
+    J -->|Yes| B
+    J -->|No| K([End])
 ```
+
+
 
 ## Tools and Libraries
 
 | Purpose | Tools and Libraries |
 |---|---|
 | Getting data | Python terminal input |
-| Processing | Python and datetime |
-| Decision making | Rule-based logic and calculations |
+| Processing | Python, datetime and csv |
+| Decision making | LLM through OpenRouter API |
+| API communication | Requests |
+| API key management | python-dotenv |
 | Output | Terminal and CSV files |
 
 **How to run it:**
 
 ```bash
 pip install -r requirements.txt
+Create a `.env` file using `.env.example` and add your OpenRouter API key.
 python main.py
 ```
 
@@ -68,7 +74,7 @@ python main.py
 - [x] Designed to run as a local Python script.
 - [x] No n8n, Zapier, Make or GitHub Actions.
 - [ ] README.md and requirements.txt included.
-- [x] No API keys required.
+- [ ] API key stored in `.env`, with `.gitignore` and `.env.example` included.
 - [ ] Demonstration tested within 5 minutes.
 
 ## Plan
@@ -76,7 +82,7 @@ python main.py
 | Milestone | Goal | Owner |
 |---|---|---|
 | 1 | Create terminal menu and collect subject data | 058 |
-| 2 | Calculate priority scores | 098 |
+| 2 | Integrate OpenRouter API for AI-based study planning | 098 |
 | 3 | Generate timetable and track progress | Both |
 | 4 | Testing, documentation and demonstration | Both |
 
@@ -85,7 +91,9 @@ python main.py
 | Risk | Mitigation |
 |---|---|
 | Incorrect user input | Apply input validation |
-| Incorrect priority calculation | Test different study scenarios |
+| Incorrect AI-generated timetable | Validate the timetable and request a correction |
+| API connection failure | Allow the user to retry |
+| API usage limits | Limit unnecessary API requests |
+| API key exposure | Store the API key in .env and exclude it using .gitignore |
 | Missing CSV file | Create a new file when required |
-| Insufficient study time | Allocate hours according to priority |
 | Limited development time | Complete basic features first |
